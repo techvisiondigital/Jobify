@@ -93,7 +93,7 @@ Cloudflare now creates new websites as **Workers** with static files; "Pages" is
 `wrangler.jsonc` (site name, `dist` folder, page routing) and `public/_headers` (security headers).
 1. **Workers & Pages → Create application → From Git repository** → connect GitHub and pick this repo.
 2. Project name: `jobify` (must match `name` in `wrangler.jsonc`). Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
-3. Build variables (**Settings → Build → Variables and secrets**): `VITE_API_URL=https://<service-url>/api` and the `VITE_FIREBASE_*` values, then run the build again. They are public values baked into the site.
+3. The backend address is in `.env.production` at the repo root (`VITE_API_URL=https://<backend-address>/api`). It is a public value: change it there and push, and the site rebuilds. The `VITE_FIREBASE_*` values can go in the same file or in **Settings → Build → Variables and secrets**.
 4. Put the final website address(es) in the backend `CLIENT_URL` (exact origins, comma-separated). Preview addresses are blocked by design.
 
 ## Checklist after deploy

@@ -14,6 +14,8 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Public website build settings only (no secrets), at the repo root
+!/.env.production
 server/data/local-db.json
 server/src/data/local-db.json
 server/src/data/local-db.json.*.tmp

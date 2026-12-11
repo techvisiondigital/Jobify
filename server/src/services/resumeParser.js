@@ -99,6 +99,8 @@ async function parseDocument(buffer, originalName = '') {
 }
 
 // A worker bounds JS heap and wall time, not native allocations or OS privileges.
+// Default 8 s. Slow shared-CPU servers (for example Render's free plan) can raise it with RESUME_PARSE_TIMEOUT_MS.
+const parseTimeoutMs = Math.min(60000, Math.max(2000, Number.parseInt(process.env.RESUME_PARSE_TIMEOUT_MS || '8000', 10) || 8000));
 let activeParsers = 0;
 export async function extractResumeText(buffer, originalName) {
   if (activeParsers >= 2) throw userError('Resume parser busy. Please retry.', 422);
@@ -111,7 +113,7 @@ export async function extractResumeText(buffer, originalName) {
       resourceLimits: { maxOldGenerationSizeMb: 96, maxYoungGenerationSizeMb: 16 }
     });
     return await new Promise((resolve, reject) => {
-      deadline = setTimeout(() => reject(userError('Resume parsing timed out.', 422)), 8000);
+      deadline = setTimeout(() => reject(userError('Resume parsing timed out.', 422)), parseTimeoutMs);
       worker.once('message', result => result.ok ? resolve(result.text) : reject(userError('Unreadable document.', 422)));
       worker.once('error', () => reject(userError('Resume parser unavailable.', 422)));
       worker.once('exit', () => reject(userError('Resume parser stopped.', 422)));

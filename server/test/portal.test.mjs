@@ -33,7 +33,8 @@ test('three-portal integration on an isolated local database', { timeout: 90000 
   const child = spawn(process.execPath, [entry], { cwd: dir, stdio: 'ignore', windowsHide: true,
     env: { ...safeEnv, PORT: String(port), NODE_ENV: 'test', ALLOW_DEMO_AUTH: 'true',
       LOCAL_DB_PATH: path.join(dir, 'fixture.json'), LOCAL_UPLOAD_DIR: path.join(dir, 'uploads'),
-      DOTENV_CONFIG_PATH: path.join(dir, 'absent'), CRON_SECRET: cronSecret } });
+      DOTENV_CONFIG_PATH: path.join(dir, 'absent'), CRON_SECRET: cronSecret,
+      CLIENT_IP_HEADER: 'cf-connecting-ip' } });
   t.after(async () => {
     if (child.exitCode === null && child.signalCode === null) {
       const stopped = once(child, 'exit');
@@ -169,6 +170,11 @@ test('three-portal integration on an isolated local database', { timeout: 90000 
   });
   assert.equal(worker.status, 0);
   assert.equal(JSON.parse(worker.stdout).accepted, 0);
+  assert.equal((await fetch(`${base}/api/internal/diagnostics`)).status, 404);
+  const seen = async headers => (await fetch(`${base}/api/internal/diagnostics`, { headers: { Authorization: `Bearer ${cronSecret}`, ...headers } })).json();
+  assert.equal((await seen({ 'CF-Connecting-IP': '203.0.113.7' })).rateLimitAddress, '203.0.113.7');
+  assert.equal((await seen({ 'CF-Connecting-IP': 'not-an-address' })).fromPlatformHeader, false);
+  assert.equal((await seen({ 'X-Forwarded-For': '198.51.100.9' })).fromPlatformHeader, false);
   assert.equal((await fetch(`${base}/api/internal/alerts/dispatch`, { method: 'POST' })).status, 404);
   assert.equal((await fetch(`${base}/api/internal/alerts/dispatch`, { method: 'POST', headers: { Authorization: 'Bearer wrong' } })).status, 404);
   const cron = await fetch(`${base}/api/internal/alerts/dispatch`, { method: 'POST', headers: { Authorization: `Bearer ${cronSecret}` } });

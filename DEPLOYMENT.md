@@ -5,7 +5,7 @@ Stack (checked against the project PDFs and provider docs, Dec 2026):
 | Part | Service | Free limit (provider pricing pages; can change) |
 |---|---|---|
 | Frontend | Cloudflare Workers (static site) | Free: requests for static files are not charged; commercial use allowed |
-| Backend API | Google Cloud Run | 2M requests/month free; card required; scales to zero |
+| Backend API | Render (free plan to start) **or** Google Cloud Run | Render free: no card, sleeps after 15 min idle (about 1 min to wake), USD 7/month to stay awake. Cloud Run: 2M requests/month free, billing account required, wakes in seconds |
 | Database | Neon PostgreSQL | Free plan (1 GB storage per project; compute sleeps when idle) |
 | Resumes, recordings, photos, logos | Cloudflare R2 | 10 GB/month free, no download fees; card required |
 | Email (OTP, alerts, interviews) | Resend | 3,000 emails/month, 100/day |
@@ -16,7 +16,7 @@ Stack (checked against the project PDFs and provider docs, Dec 2026):
 Search uses Jobify's built-in search (no Elasticsearch needed at launch).
 
 ## 1. Neon (database)
-1. Create a project (region: closest to Mumbai/Singapore).
+1. Create a project in **AWS Asia Pacific (Singapore)**, the closest region Neon offers to India. Put the backend in Singapore too.
 2. **Connect** → choose the **pooled** connection string (host contains `-pooler`).
 3. Put it in `DATABASE_URL`. Jobify creates its tables automatically on first start.
 4. Create the first admin from your PC (`server` folder, with `DATABASE_URL` in `server/.env`):
@@ -59,10 +59,20 @@ SMS is sent only to phone numbers the user has verified. Email OTP works without
 4. Project settings → Service accounts → **Generate new private key** → `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (secret, backend).
 Firebase is not used for data or files.
 
-## 6. Google Cloud Run (backend)
+## 6. Backend, option A: Render
+1. Sign in at render.com with the GitHub account that owns the repo → **New → Web Service** → pick the repo.
+2. Language **Docker**, Branch `main`, Region **Singapore**, Root Directory `server`, Instance Type **Free**.
+3. Environment variables → **Add variable → Import from .env** and paste the production values:
+   `CLIENT_URL, JWT_SECRET, CRON_SECRET, DATABASE_URL, STORAGE_PROVIDER=r2, R2_*`,
+   plus `CLIENT_IP_HEADER=cf-connecting-ip` and `RESUME_PARSE_TIMEOUT_MS=30000` (and later `RESEND_*`, `TWILIO_*`, `FIREBASE_*`).
+4. Advanced → Health Check Path `/api/health` → **Deploy**. The address looks like `https://<name>.onrender.com`.
+- The free plan has no scheduler: job-alert emails need an external hourly call to
+  `POST /api/internal/alerts/dispatch` with `Authorization: Bearer <CRON_SECRET>`.
+
+## 6. Backend, option B: Google Cloud Run
 From the `server` folder (gcloud logged in, project selected):
 ```
-gcloud run deploy jobify-api --source . --region asia-south1 --allow-unauthenticated ^
+gcloud run deploy jobify-api --source . --region asia-southeast1 --allow-unauthenticated ^
   --max-instances 1 --memory 512Mi --set-env-vars NODE_ENV=production,TRUST_PROXY_HOPS=1,STORAGE_PROVIDER=r2
 ```
 Then add every secret through **Secret Manager** (Cloud Run → Edit → Variables & Secrets), not as plain env vars:
@@ -73,7 +83,7 @@ Then add every secret through **Secret Manager** (Cloud Run → Edit → Variabl
 
 Job alerts (hourly), Cloud Scheduler:
 ```
-gcloud scheduler jobs create http jobify-alerts --schedule "0 * * * *" --location asia-south1 ^
+gcloud scheduler jobs create http jobify-alerts --schedule "0 * * * *" --location asia-southeast1 ^
   --uri https://<service-url>/api/internal/alerts/dispatch --http-method POST ^
   --headers "Authorization=Bearer <CRON_SECRET>"
 ```

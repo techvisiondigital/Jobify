@@ -4,7 +4,7 @@ Stack (checked against the project PDFs and provider docs, Dec 2026):
 
 | Part | Service | Free limit (provider pricing pages; can change) |
 |---|---|---|
-| Frontend | Cloudflare Pages | Free incl. commercial use; 500 builds/month |
+| Frontend | Cloudflare Workers (static site) | Free: requests for static files are not charged; commercial use allowed |
 | Backend API | Google Cloud Run | 2M requests/month free; card required; scales to zero |
 | Database | Neon PostgreSQL | Free plan (1 GB storage per project; compute sleeps when idle) |
 | Resumes, recordings, photos, logos | Cloudflare R2 | 10 GB/month free, no download fees; card required |
@@ -54,7 +54,7 @@ SMS is sent only to phone numbers the user has verified. Email OTP works without
 
 ## 5. Firebase (Google sign-in only, optional)
 1. Create project → **Authentication** → Sign-in method → enable **Google**.
-2. Authentication → Settings → **Authorized domains** → add your Pages domain and custom domain.
+2. Authentication → Settings → **Authorized domains** → add your website address (the `workers.dev` address and any custom domain).
 3. Project settings → Your apps → Web app → copy `apiKey`, `authDomain`, `projectId`, `appId` → `VITE_FIREBASE_*` (public, frontend).
 4. Project settings → Service accounts → **Generate new private key** → `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (secret, backend).
 Firebase is not used for data or files.
@@ -78,11 +78,13 @@ gcloud scheduler jobs create http jobify-alerts --schedule "0 * * * *" --locatio
   --headers "Authorization=Bearer <CRON_SECRET>"
 ```
 
-## 7. Cloudflare Pages (frontend)
-1. Connect the Git repo → Framework **Vite** → build command `npm run build` → output `dist`.
-2. Variables: `VITE_API_URL=https://<service-url>/api` and the `VITE_FIREBASE_*` values.
-3. Security headers come from `public/_headers`; page routing works automatically (no 404.html).
-4. Put the final Pages URL(s) in the backend `CLIENT_URL` (exact origins, comma-separated). Preview deploy URLs are blocked by design.
+## 7. Cloudflare Workers (website)
+Cloudflare now creates new websites as **Workers** with static files; "Pages" is its legacy flow. The repo is ready for it:
+`wrangler.jsonc` (site name, `dist` folder, page routing) and `public/_headers` (security headers).
+1. **Workers & Pages → Create application → From Git repository** → connect GitHub and pick this repo.
+2. Project name: `jobify` (must match `name` in `wrangler.jsonc`). Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
+3. Build variables (**Settings → Build → Variables and secrets**): `VITE_API_URL=https://<service-url>/api` and the `VITE_FIREBASE_*` values, then run the build again. They are public values baked into the site.
+4. Put the final website address(es) in the backend `CLIENT_URL` (exact origins, comma-separated). Preview addresses are blocked by design.
 
 ## Checklist after deploy
 - `https://<service-url>/api/health` shows `dbMode: postgres`, `storageProvider: r2`, email/SMS `configured: true`.

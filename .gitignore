@@ -36,3 +36,6 @@ server/uploads/
 Job_Portal_*.pdf
 WhatsApp Image*.jpeg
 SECURITY-AUDIT.md
+
+# Cloudflare local cache
+.wrangler/

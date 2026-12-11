@@ -1,0 +1,11 @@
+{
+  // Cloudflare hosting for the Jobify website (the React + Vite build in ./dist).
+  // The API is not served from here: it runs on Google Cloud Run (see DEPLOYMENT.md).
+  "name": "jobify",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Serve index.html for app routes such as /jobs/123 so a page refresh still works.
+    "not_found_handling": "single-page-application"
+  }
+}

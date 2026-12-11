@@ -1,6 +1,6 @@
 # Jobify — Multi-Portal AI Career & Recruitment Platform
 
-> **Hosting & keys:** see `DEPLOYMENT.md` (Cloudflare Pages, Google Cloud Run, Neon, Cloudflare R2, Resend, Twilio, Firebase sign-in).
+> **Hosting & keys:** see `DEPLOYMENT.md` (Cloudflare Workers static hosting, Google Cloud Run, Neon, Cloudflare R2, Resend, Twilio, Firebase sign-in).
 
 > **Security and test status:** This is locally verified development software, not a production sign-off. The detailed security audit report is kept privately, outside this repository. Do not deploy with demo data or open storage buckets. No API keys are required for the isolated regression suite.
 
@@ -11,7 +11,7 @@
 - Schedule `npm run alerts:dispatch` in the backend hourly with a **single** worker. Verify gateway delivery and idempotency in staging. Billing overview/invoices are readable, but new purchases and promotions are disabled until verified settlement exists.
 
 
-**Jobify** is a scalable three-portal recruitment platform serving **Job Seekers (Employees)**, **Employers (Recruiters)**, and **Platform Super Admins**, built on React + Vite + Tailwind CSS and an Express/Node.js backend engineered for Neon PostgreSQL, Cloudflare R2, Resend email, Twilio SMS and Firebase (Google sign-in), hosted on Cloudflare Pages + Google Cloud Run.
+**Jobify** is a scalable three-portal recruitment platform serving **Job Seekers (Employees)**, **Employers (Recruiters)**, and **Platform Super Admins**, built on React + Vite + Tailwind CSS and an Express/Node.js backend engineered for Neon PostgreSQL, Cloudflare R2, Resend email, Twilio SMS and Firebase (Google sign-in), hosted on Cloudflare (static site) + Google Cloud Run.
 
 ---
 

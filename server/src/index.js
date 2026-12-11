@@ -9,6 +9,7 @@ import { getSearchStatus } from './services/searchService.js';
 import { getGatewayStatus } from './services/notificationService.js';
 import path from 'node:path';
 import { rateLimit, production } from './config/security.js';
+import { initFirebase } from './config/firebase.js';
 import assetRoutes from './routes/assets.js';
 import internalRoutes from './routes/internal.js';
 import authRoutes from './routes/auth.js';
@@ -100,6 +101,7 @@ app.get('/api/health', async (_req, res) => {
     storageMode: getStorageMode(),
     storageProvider: getActiveProvider(),
     searchEngine: searchStatus.engine,
+    googleSignIn: initFirebase().isFirebaseEnabled,
     notificationGateways: {
       email: { configured: gatewayStatus.email.configured, provider: gatewayStatus.email.provider },
       sms: gatewayStatus.sms

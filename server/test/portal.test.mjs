@@ -170,6 +170,7 @@ test('three-portal integration on an isolated local database', { timeout: 90000 
   });
   assert.equal(worker.status, 0);
   assert.equal(JSON.parse(worker.stdout).accepted, 0);
+  assert.equal((await api('/health')).googleSignIn, false);
   assert.equal((await fetch(`${base}/api/internal/diagnostics`)).status, 404);
   const seen = async headers => (await fetch(`${base}/api/internal/diagnostics`, { headers: { Authorization: `Bearer ${cronSecret}`, ...headers } })).json();
   assert.equal((await seen({ 'CF-Connecting-IP': '203.0.113.7' })).rateLimitAddress, '203.0.113.7');

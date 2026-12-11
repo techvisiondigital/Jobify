@@ -12,7 +12,8 @@ export function initFirebase() {
     attempted = true;
     const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
     const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+    // Hosting dashboards differ: accept the key with or without surrounding quotes, and with \n written out.
+    const privateKey = process.env.FIREBASE_PRIVATE_KEY?.trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n');
     if (projectId && clientEmail && privateKey) {
       try {
         const app = admin.apps.length

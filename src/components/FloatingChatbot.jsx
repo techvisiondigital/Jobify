@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MessageSquareCode, Send, X, Bot, Sparkles } from 'lucide-react';
 import { useAppState } from '../context/AppStateContext';
@@ -10,7 +10,6 @@ export const FloatingChatbot = () => {
   const { chatbotMessages, sendChatbotMessage } = useAppState();
   const chatEndRef = useRef(null);
 
-  // Auto scroll to bottom
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [chatbotMessages, isTyping]);
@@ -18,15 +17,14 @@ export const FloatingChatbot = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!inputText.trim()) return;
-    
+
     sendChatbotMessage(inputText.trim());
     setInputText('');
-    
-    // Simulate AI thinking typing dots
+
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-    }, 800);
+    }, 650);
   };
 
   const handleQuickQuestion = (text) => {
@@ -34,19 +32,18 @@ export const FloatingChatbot = () => {
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-    }, 800);
+    }, 650);
   };
 
   const quickPills = [
     "Scan My Resume",
-    "Switch to Recruiter Portal",
-    "Open Hackathons Page",
-    "Search Stripe Job"
+    "Search React Jobs",
+    "Skill Verification Tests",
+    "Open Employer Portal"
   ];
 
   return (
     <div className="fixed bottom-6 right-6 z-[95] pointer-events-none">
-      {/* Expanded Chat Box */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -64,14 +61,15 @@ export const FloatingChatbot = () => {
                 </div>
                 <div>
                   <p className="text-xs font-bold flex items-center gap-1.5">
-                    SphereAI Agent
+                    Jobify AI Assistant
                     <Sparkles className="w-3 h-3 text-amber-300 animate-pulse" />
                   </p>
-                  <p className="text-[10px] text-brand-100">Live Recruiting Assistant</p>
+                  <p className="text-[10px] text-brand-100">Career & Hiring Copilot</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsOpen(false)}
+                aria-label="Close assistant"
                 className="p-1 rounded-lg hover:bg-white/10 transition-colors text-white"
               >
                 <X className="w-4 h-4" />
@@ -111,7 +109,7 @@ export const FloatingChatbot = () => {
 
             {/* Quick Pills */}
             <div className="px-4 py-2 border-t border-slate-100 dark:border-navy-900 flex gap-2 overflow-x-auto no-scrollbar scroll-smooth flex-shrink-0 bg-slate-50/50 dark:bg-navy-950/40">
-              {quickPills.map(pill => (
+              {quickPills.map((pill) => (
                 <button
                   key={pill}
                   onClick={() => handleQuickQuestion(pill)}
@@ -129,13 +127,14 @@ export const FloatingChatbot = () => {
             >
               <input
                 type="text"
-                placeholder="Ask me anything..."
+                placeholder="Ask Jobify AI anything..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 className="flex-1 bg-slate-50/50 dark:bg-navy-900/50 border border-slate-200 dark:border-navy-800 text-xs px-3.5 py-2.5 rounded-xl outline-none text-slate-800 dark:text-slate-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500/20"
               />
               <button
                 type="submit"
+                aria-label="Send message"
                 className="p-2.5 rounded-xl bg-brand-600 text-white hover:bg-brand-700 transition-colors flex items-center justify-center shadow-md shadow-brand-500/10"
               >
                 <Send className="w-4 h-4" />
@@ -145,9 +144,9 @@ export const FloatingChatbot = () => {
         )}
       </AnimatePresence>
 
-      {/* Toggle Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
+        aria-label="Toggle Jobify AI Assistant"
         className="pointer-events-auto relative p-4 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-650 hover:scale-105 active:scale-95 transition-all text-white flex items-center justify-center shadow-xl shadow-brand-500/20 group hover:rotate-6"
       >
         <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white dark:border-navy-950 animate-pulse" />

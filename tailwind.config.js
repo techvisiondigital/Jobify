@@ -18,6 +18,8 @@ export default {
           600: '#314987',
           700: '#283c70',
           800: '#1b294e',
+          850: '#16213f',
+          855: '#141e39',
           900: '#121829',
           950: '#0b0f19',
         },
@@ -29,12 +31,49 @@ export default {
           400: '#6a93f5',
           500: '#3b6beb',
           600: '#254deb',
+          650: '#2144d8',
           700: '#1d3ad7',
           800: '#1e31af',
           900: '#1e2e8a',
           950: '#111b54',
           DEFAULT: '#3b6beb',
-        }
+        },
+        slate: {
+          150: '#edf1f7',
+          250: '#d7dfe9',
+          350: '#b3c0d1',
+          450: '#7b8aa0',
+          455: '#76859b',
+          550: '#56647a',
+          555: '#526075',
+          650: '#3e4c61',
+          750: '#293548',
+          755: '#253143',
+          850: '#172033',
+          855: '#141c2e',
+        },
+        indigo: {
+          550: '#5850ec',
+          650: '#493ee0',
+        },
+        emerald: {
+          250: '#8ee6bd',
+          555: '#0ea371',
+        },
+        rose: {
+          250: '#feb4c0',
+        },
+      },
+      spacing: {
+        '4.5': '1.125rem',
+        '5.5': '1.375rem',
+        '6.5': '1.625rem',
+      },
+      transitionDuration: {
+        '350': '350ms',
+      },
+      boxShadow: {
+        '3xl': '0 32px 64px -15px rgba(15, 23, 42, 0.25)',
       },
       fontFamily: {
         sans: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
@@ -72,5 +111,16 @@ export default {
       }
     },
   },
-  plugins: [],
+  plugins: [
+    function ({ addUtilities }) {
+      addUtilities({
+        '.truncate-3-lines': {
+          display: '-webkit-box',
+          '-webkit-line-clamp': '3',
+          '-webkit-box-orient': 'vertical',
+          overflow: 'hidden',
+        },
+      });
+    },
+  ],
 }

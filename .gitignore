@@ -11,6 +11,15 @@ node_modules
 dist
 dist-ssr
 *.local
+.env
+.env.*
+!.env.example
+server/data/local-db.json
+server/src/data/local-db.json
+server/src/data/local-db.json.*.tmp
+.jobify-test-*/
+server/uploads/
+*serviceAccount*.json
 
 # Editor directories and files
 .vscode/*
@@ -22,3 +31,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Internal documents kept out of the public repository
+Job_Portal_*.pdf
+WhatsApp Image*.jpeg
+SECURITY-AUDIT.md

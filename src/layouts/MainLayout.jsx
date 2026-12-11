@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Navbar } from '../components/Navbar';
 import { DockNavigation } from '../components/DockNavigation';
@@ -24,7 +24,7 @@ export const MainLayout = ({ children }) => {
       <div className="glow-mesh glow-purple bottom-[-10%] right-[-20%] w-[80%] h-[70%]" />
 
       {!isAuthPage && <Navbar />}
-      
+
       <main className="flex-1 flex flex-col relative z-10 pb-20 md:pb-28">
         {children}
       </main>
